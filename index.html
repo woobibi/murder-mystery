@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>머더 미스터리 추첨기</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+  body {
+    background: #0d0d0d;
+    color: #e8e0d0;
+    font-family: 'Pretendard', sans-serif;
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+  }
+  h1 {
+    text-align: center;
+    font-size: 2rem;
+    letter-spacing: 3px;
+    color: #c9a84c;
+    margin-bottom: 24px;
+    text-shadow: 0 0 18px #c9a84c88, 0 2px 4px #000;
+    font-family: 'Georgia', serif;
+    font-weight: 900;
+    text-transform: uppercase;
+
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 0.75rem;
+    color: #666;
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+  }
+  .section {
+    background: #1a1a1a;
+    border: 1px solid #2e2e2e;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: 0.85rem;
+    letter-spacing: 1.5px;
+    color: #c9a84c;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  input[type="text"] {
+    width: 100%;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 6px;
+    color: #e8e0d0;
+    font-size: 0.95rem;
+    padding: 10px 12px;
+    outline: none;
+    font-family: 'Pretendard', sans-serif;
+    transition: border-color 0.2s;
+  }
+  input[type="text"]:focus { border-color: #c9a84c; }
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    min-height: 10px;
+  }
+  .tag {
+    background: #252525;
+    border: 1px solid #3a3a3a;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tag-del {
+    cursor: pointer;
+    color: #666;
+    font-size: 1rem;
+    line-height: 1;
+  }
+  .tag-del:hover { color: #e05555; }
+  .add-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .add-row input { flex: 1; }
+  .btn-add {
+    background: #252525;
+    border: 1px solid #c9a84c;
+    border-radius: 6px;
+    color: #c9a84c;
+    font-size: 1.3rem;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .btn-add:hover { background: #c9a84c22; }
+  .btn-draw {
+    width: 100%;
+    background: linear-gradient(135deg, #c9a84c, #a07830);
+    border: none;
+    border-radius: 10px;
+    color: #0d0d0d;
+    font-size: 1.1rem;
+    font-weight: 900;
+    font-family: 'Pretendard', sans-serif;
+    letter-spacing: 2px;
+    padding: 16px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.2s;
+  }
+  .btn-draw:hover { opacity: 0.85; }
+  .error {
+    color: #e05555;
+    font-size: 0.82rem;
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  /* 결과 화면 */
+  #result-screen {
+    display: none;
+    animation: fadeIn 0.5s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+  .result-title {
+    text-align: center;
+    font-size: 1.2rem;
+    color: #c9a84c;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+    text-shadow: 0 0 10px #c9a84c55;
+  }
+  .result-scenario {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #aaa;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+  .result-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .result-card {
+    background: #1a1a1a;
+    border: 1px solid #2e2e2e;
+    border-left: 3px solid #c9a84c;
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .player-name {
+    font-size: 1rem;
+    color: #e8e0d0;
+  }
+  .arrow {
+    color: #555;
+    font-size: 1.1rem;
+    margin: 0 8px;
+  }
+  .char-name {
+    font-size: 1rem;
+    color: #c9a84c;
+    font-weight: bold;
+    text-align: right;
+  }
+  .btn-reset {
+    width: 100%;
+    background: transparent;
+    border: 1px solid #555;
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 0.95rem;
+    font-family: 'Pretendard', sans-serif;
+    padding: 13px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-reset:hover { border-color: #c9a84c; color: #c9a84c; }
+  .deco { color: #444; text-align: center; font-size: 0.8rem; margin-bottom: 16px; letter-spacing: 3px; }
+</style>
+</head>
+<body>
+
+<!-- 입력 화면 -->
+<div id="input-screen">
+  <h1>MURDER MYSTERY</h1>
+
+  <div class="section">
+    <div class="section-title">시나리오 제목</div>
+    <input type="text" id="scenario-title" placeholder="예) 붉은 저택의 밤">
+  </div>
+
+  <div class="section">
+    <div class="section-title">플레이어</div>
+    <div class="tag-list" id="player-list"></div>
+    <div class="add-row">
+      <input type="text" id="player-input" placeholder="플레이어 이름 입력">
+      <button class="btn-add" onclick="addItem('player')">+</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">등장인물</div>
+    <div class="tag-list" id="char-list"></div>
+    <div class="add-row">
+      <input type="text" id="char-input" placeholder="등장인물 이름 입력">
+      <button class="btn-add" onclick="addItem('char')">+</button>
+    </div>
+  </div>
+
+  <button class="btn-draw" onclick="draw()">추첨하기</button>
+  <div class="error" id="error-msg"></div>
+</div>
+
+<!-- 결과 화면 -->
+<div id="result-screen">
+  <p class="deco">† † †</p>
+  <div class="result-title">추첨 결과</div>
+  <div class="result-scenario" id="result-scenario-title"></div>
+  <div class="result-grid" id="result-grid"></div>
+  <button class="btn-reset" onclick="reset()">↩ 처음으로 돌아가기</button>
+</div>
+
+<script>
+  const players = ['도혜', '세은', '보현', '예빈', '가람'];
+  const chars = [];
+  renderTags('player-list', players, 'player');
+
+  function addItem(type) {
+    const inputId = type === 'player' ? 'player-input' : 'char-input';
+    const listId = type === 'player' ? 'player-list' : 'char-list';
+    const arr = type === 'player' ? players : chars;
+    const input = document.getElementById(inputId);
+    const val = input.value.trim();
+    if (!val) return;
+    if (arr.includes(val)) { input.value = ''; return; }
+    arr.push(val);
+    renderTags(listId, arr, type);
+    input.value = '';
+    input.focus();
+  }
+
+  function removeItem(type, name) {
+    const arr = type === 'player' ? players : chars;
+    const listId = type === 'player' ? 'player-list' : 'char-list';
+    const idx = arr.indexOf(name);
+    if (idx > -1) arr.splice(idx, 1);
+    renderTags(listId, arr, type);
+  }
+
+  function renderTags(listId, arr, type) {
+    const list = document.getElementById(listId);
+    list.innerHTML = arr.map(n =>
+      `<div class="tag">${n}<span class="tag-del" onclick="removeItem('${type}','${n}')">×</span></div>`
+    ).join('');
+  }
+
+  // Enter키로 추가
+  document.getElementById('player-input').addEventListener('keydown', e => { if(e.key==='Enter') addItem('player'); });
+  document.getElementById('char-input').addEventListener('keydown', e => { if(e.key==='Enter') addItem('char'); });
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function draw() {
+    const err = document.getElementById('error-msg');
+    if (players.length === 0) { err.textContent = '플레이어를 한 명 이상 입력해주세요.'; return; }
+    if (chars.length === 0) { err.textContent = '등장인물을 한 명 이상 입력해주세요.'; return; }
+    if (players.length !== chars.length) {
+      err.textContent = `플레이어(${players.length}명)와 등장인물(${chars.length}명)의 수가 같아야 합니다.`;
+      return;
+    }
+    err.textContent = '';
+
+    const shuffled = shuffle(chars);
+    const scenario = document.getElementById('scenario-title').value.trim();
+
+    document.getElementById('result-scenario-title').textContent =
+      scenario ? `《 ${scenario} 》` : '';
+
+    const grid = document.getElementById('result-grid');
+    grid.innerHTML = players.map((p, i) =>
+      `<div class="result-card">
+        <span class="player-name">${p}</span>
+        <span class="arrow">→</span>
+        <span class="char-name">${shuffled[i]}</span>
+      </div>`
+    ).join('');
+
+    document.getElementById('input-screen').style.display = 'none';
+    const rs = document.getElementById('result-screen');
+    rs.style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+
+  function reset() {
+    document.getElementById('result-screen').style.display = 'none';
+    document.getElementById('input-screen').style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
